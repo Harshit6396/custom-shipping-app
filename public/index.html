@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Custom Shipping App - Admin Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f6f6f7;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .header {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        
+        .header h1 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            color: #7f8c8d;
+        }
+        
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .card h3 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 10px;
+        }
+        
+        .customer-group {
+            margin-bottom: 20px;
+            padding: 15px;
+            border: 1px solid #e1e8ed;
+            border-radius: 6px;
+            background: #f8f9fa;
+        }
+        
+        .customer-group h4 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+        
+        .shipping-option {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid #e1e8ed;
+        }
+        
+        .shipping-option:last-child {
+            border-bottom: none;
+        }
+        
+        .price {
+            font-weight: bold;
+            color: #27ae60;
+        }
+        
+        .discount {
+            background: #e8f5e8;
+            color: #27ae60;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+        }
+        
+        .stat {
+            text-align: center;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 6px;
+        }
+        
+        .stat-number {
+            font-size: 24px;
+            font-weight: bold;
+            color: #3498db;
+        }
+        
+        .stat-label {
+            color: #7f8c8d;
+            font-size: 14px;
+        }
+        
+        .test-section {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+        
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        
+        .btn {
+            background: #3498db;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background 0.3s;
+        }
+        
+        .btn:hover {
+            background: #2980b9;
+        }
+        
+        .btn-secondary {
+            background: #95a5a6;
+        }
+        
+        .btn-secondary:hover {
+            background: #7f8c8d;
+        }
+        
+        .result {
+            margin-top: 15px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 4px;
+            border-left: 4px solid #3498db;
+        }
+        
+        .error {
+            border-left-color: #e74c3c;
+            background: #fdf2f2;
+        }
+        
+        .success {
+            border-left-color: #27ae60;
+            background: #f0f9f0;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #7f8c8d;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚚 Custom Shipping App</h1>
+            <p>Manage shipping rates based on customer groups</p>
+        </div>
+        
+        <div class="dashboard">
+            <div class="card">
+                <h3>📊 Statistics</h3>
+                <div class="stats" id="stats">
+                    <div class="stat">
+                        <div class="stat-number" id="total-groups">3</div>
+                        <div class="stat-label">Customer Groups</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-number" id="total-options">9</div>
+                        <div class="stat-label">Shipping Options</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-number" id="active-rates">3</div>
+                        <div class="stat-label">Active Rates</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h3>👥 Customer Groups</h3>
+                <div id="customer-groups">
+                    <div class="customer-group">
+                        <h4>Guest Customers</h4>
+                        <div class="shipping-option">
+                            <span>Welcome1</span>
+                            <span class="price">$50.00</span>
+                        </div>
+                        <div class="shipping-option">
+                            <span>Ground2</span>
+                            <span class="price">$60.00</span>
+                        </div>
+                        <div class="shipping-option">
+                            <span>Welcome3</span>
+                            <span class="price">$70.00</span>
+                        </div>
+                    </div>
+                    
+                    <div class="customer-group">
+                        <h4>Logged-in Customers</h4>
+                        <div class="shipping-option">
+                            <span>Welcome1</span>
+                            <span class="price">$25.00</span>
+                            <span class="discount">50% off</span>
+                        </div>
+                        <div class="shipping-option">
+                            <span>Ground2</span>
+                            <span class="price">$60.00</span>
+                        </div>
+                        <div class="shipping-option">
+                            <span>Welcome3</span>
+                            <span class="price">$70.00</span>
+                        </div>
+                    </div>
+                    
+                    <div class="customer-group">
+                        <h4>Wholesale Customers</h4>
+                        <div class="shipping-option">
+                            <span>Welcome1</span>
+                            <span class="price">$10.00</span>
+                            <span class="discount">80% off</span>
+                        </div>
+                        <div class="shipping-option">
+                            <span>Ground2</span>
+                            <span class="price">$30.00</span>
+                            <span class="discount">50% off</span>
+                        </div>
+                        <div class="shipping-option">
+                            <span>Welcome3</span>
+                            <span class="price">$45.00</span>
+                            <span class="discount">36% off</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="test-section">
+            <h3>🧪 Test Shipping Rates</h3>
+            <form id="test-form">
+                <div class="form-group">
+                    <label for="customer-group">Customer Group:</label>
+                    <select id="customer-group" name="customerGroup">
+                        <option value="guest">Guest Customer</option>
+                        <option value="loggedIn">Logged-in Customer</option>
+                        <option value="wholesale">Wholesale Customer</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="destination-country">Destination Country:</label>
+                    <input type="text" id="destination-country" name="country" value="US" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="destination-province">Province/State:</label>
+                    <input type="text" id="destination-province" name="province" value="CA" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="destination-city">City:</label>
+                    <input type="text" id="destination-city" name="city" value="San Francisco" required>
+                </div>
+                
+                <button type="submit" class="btn">Test Shipping Rates</button>
+                <button type="button" class="btn btn-secondary" onclick="loadConfigurations()">Refresh Config</button>
+            </form>
+            
+            <div id="test-result"></div>
+        </div>
+    </div>
+    
+    <script>
+        // Load configurations on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            loadConfigurations();
+        });
+        
+        // Test form submission
+        document.getElementById('test-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            testShippingRates();
+        });
+        
+        async function loadConfigurations() {
+            try {
+                const response = await fetch('/admin/shipping/config');
+                const data = await response.json();
+                
+                if (data.success) {
+                    updateStats(data.configurations);
+                }
+            } catch (error) {
+                console.error('Error loading configurations:', error);
+            }
+        }
+        
+        function updateStats(configurations) {
+            const totalGroups = Object.keys(configurations).length;
+            const totalOptions = Object.values(configurations).reduce((total, config) => 
+                total + Object.keys(config).length, 0
+            );
+            
+            document.getElementById('total-groups').textContent = totalGroups;
+            document.getElementById('total-options').textContent = totalOptions;
+        }
+        
+        async function testShippingRates() {
+            const form = document.getElementById('test-form');
+            const formData = new FormData(form);
+            const resultDiv = document.getElementById('test-result');
+            
+            resultDiv.innerHTML = '<div class="loading">Testing shipping rates...</div>';
+            
+            try {
+                const testData = {
+                    customer: formData.get('customerGroup') !== 'guest' ? { id: 'test-customer' } : null,
+                    customerGroup: formData.get('customerGroup') !== 'guest' ? { name: formData.get('customerGroup') } : null,
+                    destination: {
+                        country: formData.get('country'),
+                        province: formData.get('province'),
+                        city: formData.get('city')
+                    },
+                    items: [{ id: 'test-item', quantity: 1 }]
+                };
+                
+                const response = await fetch('/admin/shipping/test', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(testData)
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    displayTestResults(data.test_results);
+                } else {
+                    resultDiv.innerHTML = `<div class="result error">Error: ${data.message}</div>`;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="result error">Error: ${error.message}</div>`;
+            }
+        }
+        
+        function displayTestResults(results) {
+            const resultDiv = document.getElementById('test-result');
+            const rates = results.output;
+            
+            let html = '<div class="result success">';
+            html += '<h4>✅ Test Results</h4>';
+            html += `<p><strong>Customer Group:</strong> ${results.customer_group_detected}</p>`;
+            html += '<h5>Available Shipping Rates:</h5>';
+            html += '<ul>';
+            
+            rates.forEach(rate => {
+                const price = (parseFloat(rate.total_price) / 100).toFixed(2);
+                html += `<li><strong>${rate.service_name}</strong> - $${price} ${rate.currency}</li>`;
+            });
+            
+            html += '</ul>';
+            html += '</div>';
+            
+            resultDiv.innerHTML = html;
+        }
+    </script>
+</body>
+</html>
